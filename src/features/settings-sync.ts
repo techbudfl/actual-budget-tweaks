@@ -17,6 +17,7 @@ const EXTRA_KEYS = [
 	"abt-account-icons",
 	"abt-category-icons",
 	"scheduled-in-date-order",
+	"scheduled-balance",
 ];
 /**
  * The budget's own data, shared by everyone who opens it. Every other synced key is a person's
