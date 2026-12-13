@@ -19,6 +19,7 @@ const EXTRA_KEYS = [
 	"scheduled-in-date-order",
 	"future-transactions-color",
 	"transaction-flags-last",
+	"scheduled-balance",
 ];
 /**
  * The budget's own data, shared by everyone who opens it. Every other synced key is a person's

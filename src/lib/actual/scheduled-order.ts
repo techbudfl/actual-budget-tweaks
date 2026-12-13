@@ -53,9 +53,10 @@ function mergeByDate(groups: Row[][], dir: SortDir): Row[][] {
 /**
  * Running balances for the new order. Actual stacks every scheduled amount on the current balance;
  * here each one counts from the transaction before it in time. Real transactions keep Actual's
- * balances, so they still match the bank when a scheduled payment is missed.
+ * balances, so they still match the bank when a scheduled payment is missed; with `forecast`, they
+ * add the scheduled amounts before them too, so every row reads as the balance on its date.
  */
-function rebalance(merged: Row[][], balances: Balances, dir: SortDir): Balances {
+function rebalance(merged: Row[][], balances: Balances, dir: SortDir, forecast: boolean): Balances {
 	const oldestFirst = dir === "asc" ? merged : merged.toReversed();
 	const first = oldestFirst.find((g) => !isScheduled(g[0]) && balances[g[0].id] != null)?.[0];
 	if (!first) {
@@ -70,6 +71,9 @@ function rebalance(merged: Row[][], balances: Balances, dir: SortDir): Balances 
 			out[row.id] = base + scheduledSum;
 		} else if (balances[row.id] != null) {
 			base = balances[row.id];
+			if (forecast) {
+				out[row.id] = base + scheduledSum;
+			}
 		}
 	}
 	return out;
@@ -83,6 +87,7 @@ export function interleaveScheduled<T extends Row>(
 	rows: readonly T[],
 	balances: Balances | null,
 	dir: SortDir,
+	forecast = false,
 ): { rows: readonly T[]; balances: Balances | null } {
 	if (!rows.some(isScheduled)) {
 		return { rows, balances };
@@ -90,6 +95,6 @@ export function interleaveScheduled<T extends Row>(
 	const merged = mergeByDate(groupSplits(rows), dir);
 	return {
 		rows: merged.flat() as T[],
-		balances: balances ? rebalance(merged, balances, dir) : null,
+		balances: balances ? rebalance(merged, balances, dir, forecast) : null,
 	};
 }

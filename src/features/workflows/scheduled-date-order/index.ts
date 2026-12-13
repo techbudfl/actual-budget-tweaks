@@ -5,6 +5,8 @@ import { Page, matchesPage } from "@lib/actual/pages";
 import { watchDom } from "@lib/dom/dom-watcher";
 import { icon } from "@lib/icons";
 import { getValue, setValue, watchValue } from "@lib/store";
+import BalanceChoice from "./BalanceChoice.svelte";
+import { BALANCE_KEY, isForecast } from "./balance";
 import { SCHEDULED_ORDER_CSS, TOGGLE_ATTR } from "./css";
 
 /** Which order the toggle shows, kept outside the setting's own key so it syncs as it changes. */
@@ -30,9 +32,11 @@ export const scheduledDateOrder = defineSetting({
 		key: "scheduled-date-order",
 		defaultValue: false,
 	},
+	details: BalanceChoice,
 	css: () => SCHEDULED_ORDER_CSS,
 	init: async () => {
 		let inOrder = (await getValue<unknown>(IN_ORDER_KEY, true)) !== false;
+		let forecast = isForecast(await getValue<unknown>(BALANCE_KEY, "bank"));
 		// Account views the bridge has been told about; a remounted view brings a new table.
 		const told = new WeakSet<Element>();
 		let toggle: HTMLButtonElement | null = null;
@@ -55,7 +59,7 @@ export const scheduledDateOrder = defineSetting({
 			const table = document.querySelector(TRANSACTION_TABLE);
 			if (table && !told.has(table)) {
 				told.add(table);
-				void setScheduledDateOrder(inOrder);
+				void setScheduledDateOrder(inOrder, forecast);
 			}
 			const sortButton = dateSortButton();
 			if (sortButton && toggle?.previousElementSibling !== sortButton) {
@@ -75,16 +79,23 @@ export const scheduledDateOrder = defineSetting({
 			if (toggle) {
 				showState(toggle);
 			}
-			void setScheduledDateOrder(inOrder);
+			void setScheduledDateOrder(inOrder, forecast);
+		}
+
+		function applyBalance(value: unknown) {
+			forecast = isForecast(value);
+			void setScheduledDateOrder(inOrder, forecast);
 		}
 
 		const unwatchDom = watchDom(scan);
 		const unwatchValue = watchValue(IN_ORDER_KEY, apply);
+		const unwatchBalance = watchValue(BALANCE_KEY, applyBalance);
 		scan();
 
 		return () => {
 			unwatchDom();
 			unwatchValue();
+			unwatchBalance();
 			toggle?.remove();
 			toggle = null;
 			return setScheduledDateOrder(null).then(() => undefined);

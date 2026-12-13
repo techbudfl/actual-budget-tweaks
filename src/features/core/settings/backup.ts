@@ -11,6 +11,7 @@ const AUX_DEFAULTS: Record<string, unknown> = {
 	"local:scheduled-in-date-order": true,
 	"local:future-transactions-color": "#f0fffd",
 	"local:transaction-flags-last": "🚩",
+	"local:scheduled-balance": "bank",
 	"local:abt-sidebar-shortcuts": [],
 	"local:user-themes": {},
 	"local:side-panel-width": 420,

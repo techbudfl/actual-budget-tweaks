@@ -59,6 +59,42 @@ test("scheduled balances count from the transaction before them; real ones keep 
 	assert.deepEqual(asc.balances, balances);
 });
 
+// The register from #82: a bill scheduled between today's paycheck and two future-dated real ones.
+const paycheck = tx("r13", "2026-12-13", 113755);
+const bill = tx("preview/d/2026-12-16", "2026-12-16", -25000);
+const publix = tx("r22", "2026-12-22", -7500);
+const store = tx("r23", "2026-12-23", -5000);
+const registerDesc = [bill, store, publix, paycheck];
+const registerBalances = {
+	r13: 0,
+	r22: -7500,
+	r23: -12500,
+	"preview/d/2026-12-16": -37500,
+};
+
+test("matching the bank, later real transactions leave out the scheduled one", () => {
+	const { balances } = interleaveScheduled(registerDesc, registerBalances, "desc");
+	assert.deepEqual(balances, {
+		r13: 0,
+		"preview/d/2026-12-16": -25000,
+		r22: -7500,
+		r23: -12500,
+	});
+});
+
+test("forecasting, every row is the balance on its date", () => {
+	const forecast = {
+		r13: 0,
+		"preview/d/2026-12-16": -25000,
+		r22: -32500,
+		r23: -37500,
+	};
+	const desc = interleaveScheduled(registerDesc, registerBalances, "desc", true);
+	assert.deepEqual(desc.balances, forecast);
+	const asc = interleaveScheduled([bill, paycheck, publix, store], registerBalances, "asc", true);
+	assert.deepEqual(asc.balances, forecast);
+});
+
 test("on the same day a scheduled transaction stays above (newest first) or below (oldest first)", () => {
 	const same = tx("preview/c/2026-12-05", "2026-12-05", -1);
 	assert.deepEqual(ids(interleaveScheduled([same, real05, real20], null, "desc").rows), [

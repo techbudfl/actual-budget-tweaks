@@ -311,13 +311,21 @@ export default defineUnlistedScript(async () => {
 	// Actual's account view puts every scheduled transaction above the rest, whatever the sort. This
 	// wraps the view's render so the rows its AllTransactions hands the table come in date order.
 	let scheduledInOrder = false;
+	let scheduledForecast = false;
 	let orderedView = null;
 	let lastOrdered = null;
 
 	function ordered(rows, balances, dir) {
 		const last = lastOrdered;
-		if (last?.rows !== rows || last.balances !== balances || last.dir !== dir) {
-			lastOrdered = { rows, balances, dir, out: interleaveScheduled(rows, balances, dir) };
+		const forecast = scheduledForecast;
+		if (
+			last?.rows !== rows ||
+			last.balances !== balances ||
+			last.dir !== dir ||
+			last.forecast !== forecast
+		) {
+			const out = interleaveScheduled(rows, balances, dir, forecast);
+			lastOrdered = { rows, balances, dir, forecast, out };
 		}
 		return lastOrdered.out;
 	}
@@ -361,11 +369,12 @@ export default defineUnlistedScript(async () => {
 	}
 
 	document.addEventListener("abt:api:scheduled-date-order", (e) => {
-		const { id, inOrder } = parseDetail(e);
+		const { id, inOrder, forecast } = parseDetail(e);
 		if (!id || !accept(id)) {
 			return;
 		}
 		scheduledInOrder = inOrder === true;
+		scheduledForecast = forecast === true;
 		const view = accountView();
 		if (typeof inOrder !== "boolean") {
 			unorderView();

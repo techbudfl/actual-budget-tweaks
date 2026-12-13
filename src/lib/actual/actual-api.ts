@@ -327,10 +327,11 @@ export function navigate(path: string | number, options?: Record<string, unknown
 
 /**
  * Shows the open account view's scheduled transactions among the rest in date order (true), or on
- * top as Actual does (false); null lets go of the view. False when there's no account view open.
+ * top as Actual does (false); null lets go of the view. With `forecast`, real transactions' balances
+ * include the scheduled ones before them. False when there's no account view open.
  */
-export function setScheduledDateOrder(inOrder: boolean | null): Promise<boolean> {
-	return request("abt:api:scheduled-date-order", { inOrder });
+export function setScheduledDateOrder(inOrder: boolean | null, forecast = false): Promise<boolean> {
+	return request("abt:api:scheduled-date-order", { inOrder, forecast });
 }
 
 /** The open account view's selected transaction ids, rows out of view included; [] when none. */
