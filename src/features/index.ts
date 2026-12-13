@@ -59,6 +59,7 @@ import { keyboardShortcuts } from "./workflows/keyboard-shortcuts";
 import { loanPayoff } from "./workflows/loan-payoff";
 import { modernReconcile } from "./workflows/reconcile";
 import { scheduledDateOrder } from "./workflows/scheduled-date-order";
+import { transactionFlags } from "./workflows/transaction-flags";
 import { experimentalSidebar, experimentalSidebarLayout } from "./workflows/sidebar";
 import { customizeSidebarEntry } from "./workflows/sidebar/customize-entry";
 import { liveSidebarNotice } from "./workflows/sidebar/notice";
@@ -185,6 +186,7 @@ export const scriptSections: SettingsSection[] = [
 					rowStatus,
 					scheduledDateOrder,
 					highlightFutureTransactions,
+					transactionFlags,
 					tagStyling,
 					resizableTransactionColumns,
 					showDailyAvailable,
